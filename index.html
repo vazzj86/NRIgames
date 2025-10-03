@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save Sparty! - An OLCHS Escape Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #2c3e50; /* Spartan Navy */
+            --secondary-bg: #34495e;
+            --text-color: #ecf0f1;
+            --accent-color: #d4af37; /* Spartan Gold */
+            --correct-color: #2ecc71;
+            --incorrect-color: #e74c3c;
+            --font-header: 'Special Elite', monospace;
+            --font-body: 'Lato', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--primary-bg);
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%2334495e" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2-H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 30px 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid var(--accent-color);
+            position: relative;
+        }
+
+        .hidden { display: none; }
+
+        h1, h2, h3 {
+            font-family: var(--font-header);
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; margin-top: 0;}
+        h3 { color: var(--text-color); }
+
+        p, li {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .story {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .puzzle-content, .answer-area, .feedback {
+             transition: opacity 0.5s ease;
+        }
+        
+        .success-message {
+            text-align: center;
+            padding: 30px;
+            border: 2px dashed var(--correct-color);
+            border-radius: 10px;
+            background: rgba(46, 204, 113, 0.1);
+        }
+        
+        .success-message h3 {
+            color: var(--correct-color);
+            font-size: 1.8rem;
+        }
+        
+        .success-message .clue-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 10px 0;
+        }
+
+        .question {
+            background: rgba(0,0,0,0.1);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .answer-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 25px;
+        }
+        
+        input[type="text"], input[type="number"] {
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 2px solid var(--text-color);
+            background: var(--primary-bg);
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 15px;
+            width: 80%;
+            max-width: 300px;
+            text-transform: uppercase;
+        }
+        
+        input[type="text"]::placeholder {
+            text-transform: none;
+        }
+
+        button {
+            font-family: var(--font-header);
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--accent-color);
+            color: var(--primary-bg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        #start-button {
+            display: block;
+            margin: 20px auto 0 auto;
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            min-height: 25px;
+        }
+
+        .feedback.correct { color: var(--correct-color); }
+        .feedback.incorrect { color: var(--incorrect-color); }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 50px);
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .grid-item {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        #completion-code {
+            font-family: monospace;
+            font-size: 1.8rem;
+            background: var(--primary-bg);
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            letter-spacing: 5px;
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .shake {
+            animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            p, li { font-size: 1rem; }
+            #completion-code { font-size: 1.2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+
+        <div id="intro-screen" class="puzzle-screen">
+            <h1>Save Sparty!</h1>
+            <h2>An OLCHS Grammar Escape Room</h2>
+            <p class="story">A crisis has struck Oak Lawn Community High School! Sparty, the heart of our Spartan Spirit, has vanished! We believe the Richards Bulldogs, jealous of our pride, have locked him away. They left behind a series of grammar puzzles, mocking our academic strength.</p>
+            <p>To rescue Sparty, you must prove them wrong. Solve challenges left by Principal Dr. May, our Head Coach, the Librarian, our wisest Janitor, and the English Department. Each solved puzzle reveals a lock code and a "Master Clue Number." You'll need all five numbers for the final challenge!</p>
+            <p>This is more than a game—it's about defending our Spartan honor. Good luck!</p>
+            <button id="start-button" onclick="showScreen('puzzle1')">Accept the Mission</button>
+        </div>
+
+        <div id="puzzle1" class="puzzle-screen hidden">
+            <div class="puzzle-wrapper">
+                <h2>Lock 1: Dr. May's Encrypted Memo</h2>
+                <p class="story">You rush to the main office, where a stressed Dr. May hands you a memo. "The Bulldogs left this! It's our first clue. Their grammar is sloppy, but the code is solid. Solve it, and you'll get access to the Spartan Command Center."</p>
+                <div class="puzzle-content">
+                    <p>For each question, determine the correct answer. The letter next to the correct answer corresponds to a direction: U (Up), D (Down), L (Left), or R (Right). Enter the four-direction combination to unlock the first lock (e.g., U D L R).</p>
+                    <div class="question"><strong>1. Highlight all the words that make up the complete subject of the sentence:</strong><br><em>Winning the championship game requires skill and dedication.</em><br> (U) Winning the championship game<br> (D) skill and dedication<br> (L) requires skill<br> (R) The championship game</div>
+                    <div class="question"><strong>2. Select the proper nouns in the sentence:</strong><br><em>Captain America said that his favorite city was Chicago.</em><br> (U) city, favorite<br> (D) Captain America, city<br> (L) said, was<br> (R) Captain America, Chicago</div>
+                    <div class="question"><strong>3. Identify the common nouns in the sentence:</strong><br><em>The lonely wolf howled at the bright moon.</em><br> (U) lonely, bright<br> (D) wolf, moon<br> (L) howled<br> (R) at</div>
+                    <div class="question"><strong>4. How many total nouns (common and proper) are in the following sentence?</strong><br><em>The new student, Maria, left her notebook in the library.</em><br> (U) Two<br> (D) Three<br> (L) Four<br> (R) Five</div>
+                </div>
+                <div class="answer-area">
+                    <input type="text" id="puzzle1-answer" placeholder="Enter 4-letter code">
+                    <button onclick="checkAnswer(1)">Unlock</button>
+                    <p class="feedback" id="feedback1"></p>
+                </div>
+            </div>
+            <div class="success-message hidden">
+                <h3>Lock Opened!</h3>
+                <p>Write down your first Master Clue Number:</p>
+                <p class="clue-number">8</p>
+                <button onclick="showScreen('puzzle2')">Proceed to Next Clue</button>
+            </div>
+        </div>
+        
+        <div id="puzzle2" class="puzzle-screen hidden">
+            <div class="puzzle-wrapper">
+                <h2>Lock 2: The Coach's Scrambled Grid</h2>
+                <p class="story">Inside the Command Center, a note from the Head Coach is on the screen. "Spartans! The Bulldogs messed with my locker grid to hide the code to the Armory! We don't let rivals dictate our plays. Fix these verbs and show them what a real Spartan mind can do!"</p>
+                <div class="puzzle-content">
+                     <p>Correct the verbs below to find four numbers (based on letter count). Cross those numbers out on the grid. The four remaining numbers are coordinates (X, Y, X, Y) for a QR code hidden in the room. Find that QR code and use the coordinates to get the real password!</p>
+                    <div class="question">
+                        1. (Past Tense) Last season, our team <em>bring</em> home the trophy.<br>
+                        2. (Past Tense) During the last play, the receiver <em>make</em> an incredible catch.<br>
+                        3. (Present Tense) These days, the quarterback usually <em>wear</em> jersey number twelve.<br>
+                        4. (Past Tense) Every afternoon, the players <em>chased</em> after the ball.
+                    </div>
+                    <h3>Number Grid</h3>
+                    <div class="grid">
+                        <div class="grid-item">4</div><div class="grid-item">7</div><div class="grid-item">2</div><div class="grid-item">5</div>
+                        <div class="grid-item">2</div><div class="grid-item">1</div><div class="grid-item">6</div><div class="grid-item">2</div>
+                    </div>
+                </div>
+                <div class="answer-area">
+                    <input type="text" id="puzzle2-answer" placeholder="Enter password from QR Code">
+                    <button onclick="checkAnswer(2)">Unlock</button>
+                    <p class="feedback" id="feedback2"></p>
+                </div>
+            </div>
+             <div class="success-message hidden">
+                <h3>Lock Opened!</h3>
+                <p>Write down your second Master Clue Number:</p>
+                <p class="clue-number">19</p>
+                <button onclick="showScreen('puzzle3')">Proceed to Next Clue</button>
+            </div>
+        </div>
+
+        <div id="puzzle3" class="puzzle-screen hidden">
+             <div class="puzzle-wrapper">
+                <h2>Lock 3: The Librarian's Lost Cards</h2>
+                <p class="story">The Armory is open! Taped to a Spartan-red helmet is a key and a note: "The librarian has the next clue, but the Bulldogs tried to hide it by misfiling the index cards. Only a true Spartan with an eye for detail can spot the correct modifiers and reveal the password."</p>
+                <div class="puzzle-content">
+                    <p>For each sentence below, identify the adjective or adverb as instructed. The first letter of each correct word will spell out a five-letter color.</p>
+                    <div class="question">1. Select the adjective that describes the noun "day":<br><em>It was a glorious day for a parade.</em></div>
+                    <div class="question">2. Select the adverb that modifies the verb "ran":<br><em>The athlete ran remarkably fast.</em></div>
+                    <div class="question">3. Select the adjective that describes the noun "car":<br><em>He drove an enormous, old-fashioned car.</em></div>
+                    <div class="question">4. Select the adjective that describes the noun "effort":<br><em>She made an excellent effort on the project.</em></div>
+                    <div class="question">5. Select the adverb that modifies the verb "finished":<br><em>We nearly finished the entire puzzle in one night.</em></div>
+                </div>
+                <div class="answer-area">
+                    <input type="text" id="puzzle3-answer" placeholder="Enter 5-letter color">
+                    <button onclick="checkAnswer(3)">Unlock</button>
+                    <p class="feedback" id="feedback3"></p>
+                </div>
+            </div>
+             <div class="success-message hidden">
+                <h3>Lock Opened!</h3>
+                <p>Write down your third Master Clue Number:</p>
+                <p class="clue-number">4</p>
+                <button onclick="showScreen('puzzle4')">Proceed to Next Clue</button>
+            </div>
+        </div>
+
+        <div id="puzzle4" class="puzzle-screen hidden">
+            <div class="puzzle-wrapper">
+                <h2>Lock 4: The Janitor's Secret Route</h2>
+                <p class="story">Inside the correct card catalog drawer, you find a cryptic maze. The note reads: "The janitor's keys are missing! I saw a Bulldog drop this map. The path to the keys spells out the password, but only by connecting your thoughts like a true Spartan warrior can you find the way."</p>
+                <div class="puzzle-content">
+                    <p>Start at the "START" square. For each question, choose the correct connecting word. The direction associated with the correct answer tells you which way to move on the maze. Follow the path and write down the letters you land on. The letters will spell out the five-letter password.</p>
+                    <h3>Maze Grid</h3>
+                    <div class="grid">
+                        <div class="grid-item" style="background: var(--accent-color); color: var(--primary-bg);">START</div><div class="grid-item">A</div><div class="grid-item">R</div><div class="grid-item">B</div>
+                        <div class="grid-item">O</div><div class="grid-item">U</div><div class="grid-item">C</div><div class="grid-item">D</div>
+                        <div class="grid-item">T</div><div class="grid-item">E</div><div class="grid-item">F</div><div class="grid-item">G</div>
+                        <div class="grid-item">H</div><div class="grid-item">J</div><div class="grid-item">K</div><div class="grid-item"></div>
+                    </div>
+                     <div class="question">1. I practiced for weeks; __________, I felt confident for my audition.<br><em>(MOVE RIGHT TWICE) therefore / (MOVE DOWN) however</em></div>
+                     <div class="question">2. You can't go to the game __________ you finish your homework.<br><em>(MOVE DOWN, THEN LEFT TWICE) unless / (MOVE DOWN, THEN RIGHT) because</em></div>
+                     <div class="question">3. __________ the team lost the game, they still played with great effort.<br><em>(MOVE RIGHT) Although / (MOVE DOWN) So</em></div>
+                     <div class="question">4. He was trying to study; __________, his brother was playing loud music.<br><em>(MOVE ONE DOWN, THEN LEFT) however / (MOVE ONE DOWN, THEN RIGHT) therefore</em></div>
+                     <div class="question">5. The store was closed, __________ we couldn't buy any snacks.<br><em>(MOVE RIGHT) so / (MOVE DOWN) yet</em></div>
+                </div>
+                <div class="answer-area">
+                    <input type="text" id="puzzle4-answer" placeholder="Enter 5-letter password">
+                    <button onclick="checkAnswer(4)">Unlock</button>
+                    <p class="feedback" id="feedback4"></p>
+                </div>
+            </div>
+             <div class="success-message hidden">
+                <h3>Lock Opened!</h3>
+                <p>Write down your fourth Master Clue Number:</p>
+                <p class="clue-number">22</p>
+                <button onclick="showScreen('puzzle5')">Proceed to Next Clue</button>
+            </div>
+        </div>
+
+        <div id="puzzle5" class="puzzle-screen hidden">
+            <div class="puzzle-wrapper">
+                <h2>Lock 5: The English Dept's Final Exam</h2>
+                <p class="story">The keys open a cabinet in your English classroom. Inside is a paper covered in red ink. A note says: "The Bulldogs think they're clever, but they can't handle a real test. Fix these errors to find the password. The word you seek is the ultimate goal for any Spartan warrior."</p>
+                <div class="puzzle-content">
+                    <p>Answer the seven questions below. Follow the instructions for each question to find a specific letter from the answer. Then, unscramble the seven letters you collect to form the password.</p>
+                    <div class="question">1. Identify the verb: <em>The players viewed the game film.</em> (Take the <strong>first</strong> letter of the verb.)</div>
+                    <div class="question">2. Highlight the verb: <em>The musicians imitate the sounds of the jungle.</em> (Take the <strong>third</strong> letter of the verb.)</div>
+                    <div class="question">3. Select the direct object: <em>The mechanic fixed the car with care.</em> (Take the <strong>first</strong> letter of the direct object.)</div>
+                    <div class="question">4. Select the adjective: <em>That was a terrific play!</em> (Take the <strong>first</strong> letter of the adjective.)</div>
+                    <div class="question">5. Identify the verb: <em>The scientist observes the stars through a telescope.</em> (Take the <strong>first</strong> letter of the verb.)</div>
+                    <div class="question">6. Edit the verb to the correct past tense: <em>The team run a great play.</em> (Take the <strong>first</strong> letter of the corrected verb.)</div>
+                    <div class="question">7. Select the adverb: <em>He finished the test quickly.</em> (Take the <strong>last</strong> letter of the adverb.)</div>
+                </div>
+                <div class="answer-area">
+                    <input type="text" id="puzzle5-answer" placeholder="Enter 7-letter password">
+                    <button onclick="checkAnswer(5)">Unlock</button>
+                    <p class="feedback" id="feedback5"></p>
+                </div>
+            </div>
+            <div class="success-message hidden">
+                <h3>Lock Opened!</h3>
+                <p>Write down your fifth Master Clue Number:</p>
+                <p class="clue-number">7</p>
+                <button onclick="showFinalScreen()">Proceed to the Final Lock</button>
+            </div>
+        </div>
+
+        <div id="final-lock" class="puzzle-screen hidden">
+            <h2>Final Lock: The Spartan Shield</h2>
+            <p class="story">Success! Taped to the classroom door is a final note. "Impressive, Spartan. You have proven your skills and collected five Master Clue Numbers. To find Sparty's location, you must combine this knowledge. Add all five Master Clue Numbers together to get the final four-digit code. Enter it now to bring our mascot home!"</p>
+            <div class="puzzle-content">
+                <h3>Enter the sum of your Master Clue Numbers:</h3>
+            </div>
+            <div class="answer-area">
+                <input type="number" id="final-answer" placeholder="Enter 4-digit code">
+                <button onclick="checkAnswer('final')">RESCUE SPARTY!</button>
+                <p class="feedback" id="feedback-final"></p>
+            </div>
+        </div>
+
+        <div id="outro-screen" class="puzzle-screen hidden">
+            <h1>You Broke Out!</h1>
+            <p class="story">Victory is yours! Spartan spirit prevails! The final code revealed Sparty's location in the Richards' trophy case, safe and sound. Thanks to your grammar expertise and Spartan pride, Sparty is back where he belongs!</p>
+            <h3>Instructions for Credit</h3>
+            <p>Take a screenshot of this entire screen and upload it to Canvas. Make sure the unique completion code below is clearly visible in your screenshot.</p>
+            <div id="completion-code">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const solutions = {
+            puzzle1: "URDL",
+            puzzle2: "SPARTY",
+            puzzle3: "GREEN",
+            puzzle4: "ROUTE",
+            puzzle5: "VICTORY",
+            final: "60" 
+        };
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('.puzzle-screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+            }
+        }
+
+        function showFinalScreen() {
+            showScreen('final-lock');
+        }
+
+        function checkAnswer(puzzleNumber) {
+            const isFinal = (puzzleNumber === 'final');
+            const puzzleId = isFinal ? 'final' : `puzzle${puzzleNumber}`;
+            const answerId = isFinal ? 'final-answer' : `puzzle${puzzleNumber}-answer`;
+            const feedbackId = isFinal ? 'feedback-final' : `feedback${puzzleNumber}`;
+
+            const userAnswer = document.getElementById(answerId).value.trim().toUpperCase();
+            const feedbackEl = document.getElementById(feedbackId);
+            const mainContainer = document.getElementById('main-container');
+
+            let isCorrect = (userAnswer === solutions[puzzleId]);
+            if (isFinal && userAnswer === '0060') {
+                 isCorrect = true;
+            }
+
+            if (isCorrect) {
+                if(isFinal) {
+                    const randomCode = Math.floor(100000 + Math.random() * 900000);
+                    document.getElementById('completion-code').textContent = randomCode;
+                    showScreen('outro-screen');
+                } else {
+                    const puzzleScreen = document.getElementById(`puzzle${puzzleNumber}`);
+                    puzzleScreen.querySelector('.puzzle-wrapper').classList.add('hidden');
+                    puzzleScreen.querySelector('.success-message').classList.remove('hidden');
+                }
+            } else {
+                feedbackEl.textContent = "Incorrect code. Please try again.";
+                feedbackEl.className = 'feedback incorrect';
+                mainContainer.classList.remove('shake');
+                void mainContainer.offsetWidth; // Trigger reflow to restart animation
+                mainContainer.classList.add('shake');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+             showScreen('intro-screen');
+        });
+
+    </script>
+</body>
+</html>
